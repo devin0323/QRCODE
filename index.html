@@ -1,0 +1,374 @@
+<!DOCTYPE html>
+<html lang="zh-Hant">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>momo 一起幹大事｜陣營配對結果</title>
+  <style>
+    :root {
+      --navy: #0d1936;
+      --momo: #e1005a;
+      --cyan: #00c8f8;
+      --team-color: #E63946;
+      --team-text: #ffffff;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      min-height: 100dvh;
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Microsoft JhengHei", "PingFang TC", sans-serif;
+      background-color: var(--navy);
+      background-image:
+        linear-gradient(rgba(255, 255, 255, 0.04) 1px, transparent 1px),
+        linear-gradient(90deg, rgba(255, 255, 255, 0.04) 1px, transparent 1px);
+      background-size: 28px 28px;
+      color: #ffffff;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 20px;
+      overflow-x: hidden;
+    }
+
+    .card {
+      width: 100%;
+      max-width: 400px;
+      background: rgba(22, 38, 77, 0.94);
+      border: 2px solid var(--team-color);
+      border-radius: 22px;
+      overflow: hidden;
+      box-shadow: 0 18px 48px rgba(0, 0, 0, 0.45), 0 0 28px color-mix(in srgb, var(--team-color) 40%, transparent);
+      animation: cardIn 0.4s cubic-bezier(0.22, 1, 0.36, 1) both;
+    }
+
+    @keyframes cardIn {
+      from { opacity: 0; transform: translateY(18px) scale(0.96); }
+      to { opacity: 1; transform: translateY(0) scale(1); }
+    }
+
+    .top-bar {
+      background: linear-gradient(105deg, var(--momo) 0%, var(--momo) 68%, var(--navy) 68.5%);
+      padding: 12px 20px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      font-weight: 800;
+      letter-spacing: 0.06em;
+      font-size: 0.95rem;
+    }
+
+    .top-bar .tag {
+      font-size: 0.78rem;
+      color: var(--cyan);
+      letter-spacing: 0.1em;
+    }
+
+    .body {
+      padding: 24px 22px 26px;
+      text-align: center;
+    }
+
+    /* ====== momoco 彈跳舞台區 ====== */
+    .stage {
+      position: relative;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      margin: 6px 0 18px;
+      padding-top: 8px;
+    }
+
+    /* 漫畫對話框 */
+    .speech-bubble {
+      position: relative;
+      background: #ffffff;
+      color: var(--navy);
+      border: 3px solid var(--team-color);
+      border-radius: 18px;
+      padding: 12px 22px;
+      margin-bottom: 16px;
+      box-shadow: 0 8px 20px rgba(0, 0, 0, 0.28);
+      transform-origin: bottom center;
+      opacity: 0;
+      animation: bubblePop 0.5s cubic-bezier(0.34, 1.56, 0.64, 1) 0.45s forwards;
+    }
+
+    .speech-bubble::after {
+      content: "";
+      position: absolute;
+      bottom: -13px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 13px 11px 0 11px;
+      border-style: solid;
+      border-color: var(--team-color) transparent transparent transparent;
+    }
+
+    .speech-bubble::before {
+      content: "";
+      position: absolute;
+      bottom: -8px;
+      left: 50%;
+      transform: translateX(-50%);
+      border-width: 10px 8px 0 8px;
+      border-style: solid;
+      border-color: #ffffff transparent transparent transparent;
+      z-index: 1;
+    }
+
+    .speech-sub {
+      font-size: 0.82rem;
+      font-weight: 800;
+      color: #64748b;
+      letter-spacing: 0.08em;
+      margin-bottom: 2px;
+    }
+
+    .speech-main {
+      font-size: 1.95rem;
+      font-weight: 900;
+      color: var(--team-color);
+      letter-spacing: 0.04em;
+      line-height: 1.2;
+      /* 針對淺色隊伍（如黃色）加細描邊維持清晰 */
+      text-shadow: 0 1px 0 rgba(0, 0, 0, 0.12);
+    }
+
+    @keyframes bubblePop {
+      0%   { opacity: 0; transform: scale(0.3) translateY(18px); }
+      70%  { opacity: 1; transform: scale(1.08) translateY(-4px); }
+      100% { opacity: 1; transform: scale(1) translateY(0); }
+    }
+
+    /* momoco 本體動畫 */
+    .mascot-wrap {
+      position: relative;
+      width: 220px;
+      height: 175px;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      cursor: pointer;
+      -webkit-tap-highlight-color: transparent;
+    }
+
+    /* 角色背後光暈 */
+    .mascot-glow {
+      position: absolute;
+      width: 170px;
+      height: 170px;
+      border-radius: 50%;
+      background: radial-gradient(circle, color-mix(in srgb, var(--team-color) 45%, transparent) 0%, transparent 70%);
+      bottom: 4px;
+      z-index: 0;
+      animation: glowPulse 2s ease-in-out infinite;
+    }
+
+    @keyframes glowPulse {
+      0%, 100% { transform: scale(0.95); opacity: 0.7; }
+      50%      { transform: scale(1.1); opacity: 1; }
+    }
+
+    .mascot-img {
+      position: relative;
+      z-index: 1;
+      max-width: 100%;
+      max-height: 100%;
+      object-fit: contain;
+      filter: drop-shadow(0 10px 14px rgba(0, 0, 0, 0.35));
+      transform-origin: bottom center;
+      animation:
+        momocoJump 0.65s cubic-bezier(0.34, 1.56, 0.64, 1) 0.12s both,
+        momocoIdle 1.6s ease-in-out 0.85s infinite;
+    }
+
+    @keyframes momocoJump {
+      0%   { opacity: 0; transform: translateY(70px) scale(0.55) rotate(-8deg); }
+      55%  { opacity: 1; transform: translateY(-16px) scale(1.06) rotate(3deg); }
+      80%  { transform: translateY(4px) scale(0.97) rotate(-1deg); }
+      100% { opacity: 1; transform: translateY(0) scale(1) rotate(0deg); }
+    }
+
+    @keyframes momocoIdle {
+      0%, 100% { transform: translateY(0) rotate(0deg); }
+      50%      { transform: translateY(-7px) rotate(1.5deg); }
+    }
+
+    /* 閃亮星星點綴 */
+    .sparkle {
+      position: absolute;
+      font-size: 1.3rem;
+      z-index: 2;
+      opacity: 0;
+      animation: sparklePop 1.4s ease-out 0.5s infinite;
+      pointer-events: none;
+    }
+    .sparkle.s1 { top: 10px; left: 10px; animation-delay: 0.45s; }
+    .sparkle.s2 { top: 2px; right: 14px; animation-delay: 0.75s; }
+    .sparkle.s3 { bottom: 38px; right: 2px; animation-delay: 1.05s; }
+
+    @keyframes sparklePop {
+      0%   { opacity: 0; transform: scale(0.4) rotate(0deg); }
+      40%  { opacity: 1; transform: scale(1.15) rotate(15deg); }
+      100% { opacity: 0; transform: scale(0.6) translateY(-10px) rotate(30deg); }
+    }
+
+    /* 下方陣營指示條 */
+    .team-pill {
+      display: inline-block;
+      background: var(--team-color);
+      color: var(--team-text);
+      font-weight: 900;
+      font-size: 1.05rem;
+      padding: 8px 22px;
+      border-radius: 999px;
+      letter-spacing: 0.08em;
+      margin-bottom: 14px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.25);
+    }
+
+    .instruction {
+      background: rgba(255, 255, 255, 0.07);
+      border-left: 4px solid var(--team-color);
+      border-radius: 10px;
+      padding: 13px 15px;
+      text-align: left;
+      font-size: 0.95rem;
+      line-height: 1.6;
+      color: #e2e8f0;
+    }
+
+    .instruction strong { color: #ffffff; }
+
+    .tap-hint {
+      margin-top: 12px;
+      font-size: 0.78rem;
+      color: rgba(255, 255, 255, 0.45);
+    }
+
+    .footer {
+      margin-top: 16px;
+      font-size: 0.8rem;
+      color: rgba(255, 255, 255, 0.45);
+      letter-spacing: 0.14em;
+      font-weight: 700;
+    }
+
+    /* 測試預覽選單 */
+    .preview-grid {
+      display: grid;
+      grid-template-columns: repeat(2, 1fr);
+      gap: 10px;
+      margin-top: 16px;
+    }
+
+    .preview-btn {
+      display: block;
+      text-decoration: none;
+      padding: 12px;
+      border-radius: 10px;
+      font-weight: 800;
+      font-size: 0.98rem;
+      text-align: center;
+    }
+  </style>
+</head>
+<body>
+  <main class="card" id="app"></main>
+  <div class="footer">ONE TEAM ALL IN</div>
+
+  <script>
+    // ====== 角色圖片檔名（請放去背 PNG 在同一資料夾） ======
+    const MASCOT_IMG = "momoco.png";
+
+    // ====== 各組設定：調整這裡就能改組數、顏色與對話台詞 ======
+    const GROUPS = {
+      "1": { cnNum: "一", colorName: "紅色", color: "#E63946", text: "#FFFFFF", lanyard: "紅色掛繩" },
+      "2": { cnNum: "二", colorName: "橘色", color: "#F77F00", text: "#FFFFFF", lanyard: "橘色掛繩" },
+      "3": { cnNum: "三", colorName: "黃色", color: "#E5A000", text: "#111827", lanyard: "黃色掛繩" },
+      "4": { cnNum: "四", colorName: "綠色", color: "#2A9D8F", text: "#FFFFFF", lanyard: "綠色掛繩" },
+      "5": { cnNum: "五", colorName: "藍色", color: "#2563EB", text: "#FFFFFF", lanyard: "藍色掛繩" },
+      "6": { cnNum: "六", colorName: "紫色", color: "#8B5CF6", text: "#FFFFFF", lanyard: "紫色掛繩" },
+      "7": { cnNum: "七", colorName: "粉紅色", color: "#EC4899", text: "#FFFFFF", lanyard: "粉紅掛繩" }
+    };
+
+    const params = new URLSearchParams(window.location.search);
+    const g = params.get("g");
+    const app = document.getElementById("app");
+
+    function renderGroup(groupId) {
+      const info = GROUPS[groupId];
+      document.documentElement.style.setProperty("--team-color", info.color);
+      document.documentElement.style.setProperty("--team-text", info.text);
+      document.title = `第${info.cnNum}組 ${info.colorName}｜momo 一起幹大事`;
+
+      app.innerHTML = `
+        <div class="top-bar">
+          <span>momo 一起幹大事</span>
+          <span class="tag">MATCHED</span>
+        </div>
+        <div class="body">
+          <div class="stage">
+            <div class="speech-bubble" id="bubble">
+              <div class="speech-sub">⚡ 藍芽配對成功！你們是</div>
+              <div class="speech-main">第一組 紅色！</div>
+            </div>
+            <div class="mascot-wrap" id="mascotWrap" title="點我再跳一次">
+              <div class="mascot-glow"></div>
+              <span class="sparkle s1">✨</span>
+              <span class="sparkle s2">⚡</span>
+              <span class="sparkle s3">✨</span>
+              <img class="mascot-img" id="mascotImg" src="${MASCOT_IMG}" alt="momoco" />
+            </div>
+          </div>
+
+          <div class="team-pill">第 ${groupId} 組｜${info.colorName}陣營</div>
+
+          <div class="instruction">
+            👉 請和你的配對夥伴一起前往 <strong>【第 ${groupId} 組】</strong> 集合，並領取 <strong>${info.lanyard}</strong>！
+          </div>
+          <div class="tap-hint">點一下 momoco 可以再跳一次 👆</div>
+        </div>
+      `;
+
+      // 動態套入對應組別台詞（例如：第一組 紅色！）
+      document.querySelector(".speech-main").textContent = `第${info.cnNum}組 ${info.colorName}！`;
+
+      // 點擊重播彈跳動畫
+      const wrap = document.getElementById("mascotWrap");
+      const img = document.getElementById("mascotImg");
+      const bubble = document.getElementById("bubble");
+      wrap.addEventListener("click", () => {
+        img.style.animation = "none";
+        bubble.style.animation = "none";
+        void img.offsetWidth; // 觸發重繪
+        img.style.animation = "";
+        bubble.style.animation = "";
+      });
+    }
+
+    if (g && GROUPS[g]) {
+      renderGroup(g);
+    } else {
+      const buttons = Object.entries(GROUPS).map(([key, info]) => `
+        <a class="preview-btn" href="?g=${key}" style="background:${info.color}; color:${info.text};">
+          第${info.cnNum}組（${info.colorName}）
+        </a>
+      `).join("");
+
+      app.innerHTML = `
+        <div class="top-bar">
+          <span>momo 一起幹大事</span>
+          <span class="tag">PREVIEW</span>
+        </div>
+        <div class="body">
+          <p style="font-size:0.95rem; color:#cbd5e1; margin-bottom:4px;">點選組別預覽 momoco 彈跳動畫：</p>
+          <div class="preview-grid">${buttons}</div>
+        </div>
+      `;
+    }
+  </script>
+</body>
+</html>
